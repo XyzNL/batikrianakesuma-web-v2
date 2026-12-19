@@ -13,10 +13,12 @@ import {
 } from "lucide-react";
 import {
   PRODUCTS,
-  SIZE_CHART,
+  SIZE_CHART_MEN,
+  SIZE_CHART_WOMEN,
   buildWhatsAppUrl,
   formatProductPrice,
 } from "../data/products";
+import { fetchProductRecommendations } from "../services/api";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 
@@ -55,9 +57,10 @@ export default function ProductDetailPage() {
   const isPreOrder =
     product.availability === "preorder" || product.price === null;
   const isWishlisted = wishlist.includes(product.id);
+  const isMenProduct = product.category === "Men's";
 
   const [selectedSize, setSelectedSize] = useState(
-    product.sizes?.[1] || product.sizes?.[0] || "M",
+    product.sizes?.includes("M") ? "M" : product.sizes?.[0] || "All Size",
   );
   const [selectedColor, setSelectedColor] = useState(
     product.colors?.[0]?.name || "Standar",
@@ -65,19 +68,36 @@ export default function ProductDetailPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [openAccordion, setOpenAccordion] = useState("detail");
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [sizeGuideTab, setSizeGuideTab] = useState(
+    isMenProduct ? "men" : "women",
+  );
   const [addedModalOpen, setAddedModalOpen] = useState(false);
+  const [apiRecommendations, setApiRecommendations] = useState([]);
 
   useEffect(() => {
     setSelectedSize(
-      product.sizes?.includes("M")
-        ? "M"
-        : product.sizes?.[0] || "All Size",
+      product.sizes?.includes("M") ? "M" : product.sizes?.[0] || "All Size",
     );
     setSelectedColor(product.colors?.[0]?.name || "Standar");
     setActiveSlide(0);
     setOpenAccordion("detail");
+    setSizeGuideTab(product.category === "Men's" ? "men" : "women");
     setAddedModalOpen(false);
   }, [product]);
+
+  // Tarik rekomendasi model DS dari backend bila API aktif
+  useEffect(() => {
+    let active = true;
+    setApiRecommendations([]);
+    fetchProductRecommendations(product.id, catalog, 3).then(({ items }) => {
+      if (active && items.length > 0) {
+        setApiRecommendations(items);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [product.id, catalog]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -90,7 +110,7 @@ export default function ProductDetailPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const relatedProducts = useMemo(() => {
+  const fallbackRelated = useMemo(() => {
     const sameCategory = catalog.filter(
       (p) => p.id !== product.id && p.category === product.category,
     );
@@ -99,6 +119,9 @@ export default function ProductDetailPage() {
     );
     return [...sameCategory, ...others].slice(0, 3);
   }, [catalog, product]);
+
+  const relatedProducts =
+    apiRecommendations.length > 0 ? apiRecommendations : fallbackRelated;
 
   const primaryImage =
     product.images?.[activeSlide] ||
@@ -128,6 +151,16 @@ export default function ProductDetailPage() {
   const toggleAccordion = (key) => {
     setOpenAccordion((prev) => (prev === key ? "" : key));
   };
+
+  const sizeCount = product.sizes?.length || 1;
+  const sizeGridClass =
+    sizeCount === 1
+      ? "grid-cols-1"
+      : sizeCount === 5
+        ? "grid-cols-5"
+        : sizeCount === 6
+          ? "grid-cols-3 sm:grid-cols-6"
+          : "grid-cols-4";
 
   const accordionItems = [
     {
@@ -162,12 +195,12 @@ export default function ProductDetailPage() {
     },
     {
       key: "shipping",
-      title: "Pengiriman",
+      title: "Pengiriman & Penukaran",
       content: (
         <p className="text-sm text-[#5E483C] leading-relaxed">
           {isPreOrder
-            ? "Estimasi pengerjaan dan pengiriman koleksi Pre-Order Exclusive Silk dikonfirmasi langsung oleh concierge Showroom Bintaro atau Solo."
-            : "Gratis pengiriman reguler (3–5 hari kerja); tersedia pengiriman cepat Rp35.000 (2–3 hari kerja) dan ekspres Rp65.000 (1–2 hari kerja). Estimasi ditampilkan saat checkout."}
+            ? "Estimasi pengerjaan dan pengiriman koleksi Pre-Order Exclusive Silk dikonfirmasi langsung oleh concierge Showroom Bintaro atau Solo (Senin–Sabtu, 09.00–17.00 WIB)."
+            : "Tersedia pengiriman Reguler, Cepat, Ekspres (JNE/TIKI/kurir instan Jabodetabek). Penukaran ukuran untuk produk Ready Stock ukuran standar dapat diajukan maksimal 3 hari sejak diterima dengan label utuh."}
         </p>
       ),
     },
@@ -300,11 +333,7 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
 
-                <div
-                  className={`mt-3 grid gap-2.5 ${
-                    product.sizes?.length > 1 ? "grid-cols-4" : "grid-cols-1"
-                  }`}
-                >
+                <div className={`mt-3 grid gap-2.5 ${sizeGridClass}`}>
                   {(product.sizes || ["M"]).map((size) => {
                     const isSelected = selectedSize === size;
                     return (
@@ -312,7 +341,7 @@ export default function ProductDetailPage() {
                         key={size}
                         type="button"
                         onClick={() => setSelectedSize(size)}
-                        className={`min-h-[46px] px-3 text-sm rounded-[2px] border transition-colors cursor-pointer ${
+                        className={`min-h-[46px] px-2 sm:px-3 text-sm rounded-[2px] border transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-[#F2EAE0] border-[#E3D7C7] border-b-2 border-b-[#4A2511] text-[#2C1A12] font-semibold"
                             : "bg-[#FAF7F2] border-[#E3D7C7] text-[#5E483C] hover:border-[#4A2511]/60"
@@ -371,6 +400,17 @@ export default function ProductDetailPage() {
               </div>
             ) : (
               <div className="mt-7 space-y-3">
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setSizeGuideOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#7D581B] hover:text-[#4A2511] underline underline-offset-4 cursor-pointer"
+                  >
+                    <Ruler className="w-3.5 h-3.5" />
+                    <span>Panduan Ukuran</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={handleAddToBag}
@@ -477,6 +517,7 @@ export default function ProductDetailPage() {
         )}
       </div>
 
+      {/* ==================== STICKY BOTTOM BAR MOBILE ==================== */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FAF7F2]/95 backdrop-blur border-t border-[#E3D7C7] px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -498,6 +539,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
+      {/* ==================== MODAL: PANDUAN UKURAN ==================== */}
       {sizeGuideOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6"
@@ -510,15 +552,14 @@ export default function ProductDetailPage() {
             className="fixed inset-0 bg-[#2C1A12]/60 backdrop-blur-[2px] animate-fade-in"
           />
 
-          <div className="relative z-10 w-full sm:max-w-lg bg-[#FAF7F2] border border-[#E3D7C7] rounded-t-xl sm:rounded-[2px] p-6 sm:p-8 animate-slide-up">
+          <div className="relative z-10 w-full sm:max-w-3xl bg-[#FAF7F2] border border-[#E3D7C7] rounded-t-xl sm:rounded-[2px] p-6 sm:p-8 max-h-[88vh] overflow-y-auto animate-slide-up">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="font-editorial text-2xl sm:text-3xl text-[#2C1A12]">
                   Panduan Ukuran
                 </h2>
                 <p className="text-xs sm:text-sm text-[#5E483C] mt-1">
-                  Ukuran tubuh dalam sentimeter (cm). Pilih ukuran dengan ruang
-                  gerak yang nyaman.
+                  Ukuran resmi Batik Riana Kesuma dalam sentimeter (cm).
                 </p>
               </div>
               <button
@@ -531,38 +572,121 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
+            {/* Tab Wanita vs Pria */}
+            <div className="mt-5 flex flex-wrap gap-2 border-b border-[#E3D7C7] pb-3">
+              {[
+                { id: "women", label: "Wanita (XS–3L & All Size)" },
+                { id: "men", label: "Pria (S–5L)" },
+              ].map((tab) => {
+                const active = sizeGuideTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSizeGuideTab(tab.id)}
+                    className={`min-h-[38px] px-4 py-1.5 text-xs sm:text-sm rounded-[2px] transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[#4A2511] text-[#FAF7F2] font-medium"
+                        : "bg-[#F2EAE0]/70 text-[#5E483C] hover:text-[#2C1A12]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tabel Ukuran */}
             <div className="mt-5 overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-[#E3D7C7] text-[11px] uppercase tracking-[0.14em] text-[#7D581B]">
-                    <th className="py-2.5 pr-3 font-medium">Ukuran</th>
-                    <th className="py-2.5 px-3 font-medium">Dada</th>
-                    <th className="py-2.5 px-3 font-medium">Pinggang</th>
-                    <th className="py-2.5 pl-3 font-medium">Pinggul</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E3D7C7]/70 text-[#2C1A12]">
-                  {SIZE_CHART.map((row) => (
-                    <tr key={row.size}>
-                      <td className="py-3 pr-3 font-semibold">{row.size}</td>
-                      <td className="py-3 px-3 text-[#5E483C]">
-                        {row.bust.replace(" cm", "")}
-                      </td>
-                      <td className="py-3 px-3 text-[#5E483C]">
-                        {(row.waist || "-").replace(" cm", "")}
-                      </td>
-                      <td className="py-3 pl-3 text-[#5E483C]">
-                        {(row.hip || "-").replace(" cm", "")}
-                      </td>
+              {sizeGuideTab === "women" ? (
+                <table className="w-full min-w-[640px] text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E3D7C7] text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#7D581B]">
+                      <th className="py-2.5 pr-3 font-medium">Ukuran</th>
+                      <th className="py-2.5 px-2 font-medium">Bahu</th>
+                      <th className="py-2.5 px-2 font-medium">Dada</th>
+                      <th className="py-2.5 px-2 font-medium">Pinggang</th>
+                      <th className="py-2.5 px-2 font-medium">Panggul</th>
+                      <th className="py-2.5 px-2 font-medium">Ketiak</th>
+                      <th className="py-2.5 px-2 font-medium">Lengan Pjg</th>
+                      <th className="py-2.5 px-2 font-medium">Lengan 7/8</th>
+                      <th className="py-2.5 pl-2 font-medium">Pjg Baju</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3D7C7]/70 text-[#2C1A12]">
+                    {SIZE_CHART_WOMEN.map((row) => (
+                      <tr key={row.size}>
+                        <td className="py-3 pr-3 font-semibold">{row.size}</td>
+                        <td className="py-3 px-2 text-[#5E483C]">
+                          {row.shoulder || "-"}
+                        </td>
+                        <td className="py-3 px-2 text-[#5E483C]">
+                          {row.bust || "-"}
+                        </td>
+                        <td className="py-3 px-2 text-[#5E483C]">
+                          {row.waist || "-"}
+                        </td>
+                        <td className="py-3 px-2 text-[#5E483C]">
+                          {row.hip || "-"}
+                        </td>
+                        <td className="py-3 px-2 text-[#5E483C]">
+                          {row.armpit || "-"}
+                        </td>
+                        <td className="py-3 px-2 text-[#5E483C]">
+                          {row.longSleeve || "-"}
+                        </td>
+                        <td className="py-3 px-2 text-[#5E483C]">
+                          {row.sleeve78 || "-"}
+                        </td>
+                        <td className="py-3 pl-2 text-[#5E483C]">
+                          {row.length || "-"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <table className="w-full min-w-[460px] text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E3D7C7] text-[10px] sm:text-[11px] uppercase tracking-[0.12em] text-[#7D581B]">
+                      <th className="py-2.5 pr-3 font-medium">Ukuran</th>
+                      <th className="py-2.5 px-3 font-medium">Pjg Baju</th>
+                      <th className="py-2.5 px-3 font-medium">Lebar Bahu</th>
+                      <th className="py-2.5 px-3 font-medium">Lingkar Dada</th>
+                      <th className="py-2.5 px-3 font-medium">Lengan Pdk</th>
+                      <th className="py-2.5 pl-3 font-medium">Lengan Pjg</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E3D7C7]/70 text-[#2C1A12]">
+                    {SIZE_CHART_MEN.map((row) => (
+                      <tr key={row.size}>
+                        <td className="py-3 pr-3 font-semibold">{row.size}</td>
+                        <td className="py-3 px-3 text-[#5E483C]">
+                          {row.length || "-"}
+                        </td>
+                        <td className="py-3 px-3 text-[#5E483C]">
+                          {row.shoulder || "-"}
+                        </td>
+                        <td className="py-3 px-3 text-[#5E483C]">
+                          {row.bust || "-"}
+                        </td>
+                        <td className="py-3 px-3 text-[#5E483C]">
+                          {row.shortSleeve || "-"}
+                        </td>
+                        <td className="py-3 pl-3 text-[#5E483C]">
+                          {row.longSleeve || "-"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
 
             <p className="mt-4 text-xs text-[#5E483C] leading-relaxed">
-              Panduan ilustratif. Ukuran tiap model dapat berbeda; konsultasikan
-              ukuran produk sebelum membeli.
+              Seluruh pengukuran dalam sentimeter (cm) dengan toleransi ±1–2 cm
+              karena proses jahit tangan. Geser tabel ke samping pada layar
+              kecil.
             </p>
 
             <button
@@ -576,6 +700,7 @@ export default function ProductDetailPage() {
         </div>
       )}
 
+      {/* ==================== MODAL: DITAMBAHKAN KE TAS ==================== */}
       {addedModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"

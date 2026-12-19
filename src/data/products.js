@@ -14,7 +14,7 @@ export const STORE_INFO = {
       phoneDisplay: "+62 878 0950 0700",
       phoneHref: "tel:+6287809500700",
       waNumber: "6287809500700",
-      hours: "Senin – Minggu, 09.00 – 17.00 WIB",
+      hours: "Senin – Sabtu, 09.00 – 17.00 WIB (Minggu & tanggal merah libur)",
     },
     {
       name: "Showroom Solo",
@@ -23,7 +23,7 @@ export const STORE_INFO = {
       phoneDisplay: "+62 811 2645 186",
       phoneHref: "tel:+628112645186",
       waNumber: "628112645186",
-      hours: "Senin – Minggu, 09.00 – 17.00 WIB",
+      hours: "Senin – Sabtu, 09.00 – 17.00 WIB (Minggu & tanggal merah libur)",
     },
   ],
   retailCounters: [
@@ -36,7 +36,8 @@ export const STORE_INFO = {
 };
 
 export const buildWhatsAppUrl = (message, showroomIndex = 0) => {
-  const showroom = STORE_INFO.showrooms[showroomIndex] || STORE_INFO.showrooms[0];
+  const showroom =
+    STORE_INFO.showrooms[showroomIndex] || STORE_INFO.showrooms[0];
   return `https://wa.me/${showroom.waNumber}?text=${encodeURIComponent(message)}`;
 };
 
@@ -52,8 +53,9 @@ export const PRODUCTS = [
     price: 4575000,
     featured: true,
     colors: [{ name: "Sogan Emas Hibiscus", hex: "#8B5A2B" }],
-    sizes: ["S", "M", "L", "XL"],
-    material: "Kombinasi Katun Primisima & Batik Tulis Halus dengan furing sejuk",
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
+    material:
+      "Kombinasi Katun Primisima & Batik Tulis Halus dengan furing sejuk",
     motif: "Siluet Janggan Klasik & Flora Hibiscus",
     description:
       "Setelan blus Janggan berkarakter anggun dipadukan rok batik bermotif floral hibiscus. Dirancang untuk resepsi, acara keluarga besar, dan jamuan resmi.",
@@ -92,7 +94,7 @@ export const PRODUCTS = [
     price: 2550000,
     featured: false,
     colors: [{ name: "Biru Pesisir Putih", hex: "#4E7496" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
     material: "Katun Batik Halus dipadukan denim lembut beraksen batik",
     motif: "Kontemporer Biru Pesisir",
     description:
@@ -112,7 +114,7 @@ export const PRODUCTS = [
     price: 2475000,
     featured: true,
     colors: [{ name: "Putih Hitam", hex: "#262626" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
     material: "100% Sutra Batik Tulis Halus dengan lapisan furing lembut",
     motif: "Floral Monokrom Klasik Solo",
     description:
@@ -132,7 +134,7 @@ export const PRODUCTS = [
     price: 2475000,
     featured: true,
     colors: [{ name: "Kuning Kunyit", hex: "#B87E28" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
     material: "Sutra Batik Tulis Pilihan dengan tekstur ringan dan jatuh rapi",
     motif: "Flora Sogan Kuning Kunyit",
     description:
@@ -152,7 +154,7 @@ export const PRODUCTS = [
     price: 2175000,
     featured: false,
     colors: [{ name: "Sogan Indigo Alam", hex: "#354152" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["S", "M", "L", "XL", "3L", "4L", "5L"],
     material: "Katun Primisima Pewarna Alam dengan furing katun breathable",
     motif: "Klasik Sogan Pewarna Alam",
     description:
@@ -172,7 +174,7 @@ export const PRODUCTS = [
     price: 1275000,
     featured: false,
     colors: [{ name: "Putih Biru", hex: "#385A8C" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
     material: "Katun Halus dengan detail aplikasi bordir Batik Encim",
     motif: "Floral Encim Pesisir Putih Biru",
     description:
@@ -192,7 +194,7 @@ export const PRODUCTS = [
     price: 1175000,
     featured: false,
     colors: [{ name: "Cokelat Sogan", hex: "#5C3A21" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
     material: "Katun Batik Sogan dengan furing nyaman dan ritsleting samping",
     motif: "Sogan Klasik Solo",
     description:
@@ -212,8 +214,9 @@ export const PRODUCTS = [
     price: 1075000,
     featured: false,
     colors: [{ name: "Sogan Krem Kawung", hex: "#7A5B42" }],
-    sizes: ["S", "M", "L", "XL"],
-    material: "Katun Primisima sejuk dan menyerap keringat untuk pemakaian seharian",
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
+    material:
+      "Katun Primisima sejuk dan menyerap keringat untuk pemakaian seharian",
     motif: "Kawung Geometris Klasik",
     description:
       "Blus kerja bermotif Kawung yang rapi dan bersahaja. Potongan modern nyaman untuk aktivitas kantor, seminar, maupun pertemuan bisnis.",
@@ -233,7 +236,7 @@ export const PRODUCTS = [
     isStartingPrice: true,
     featured: false,
     colors: [{ name: "Indigo Biru Putih", hex: "#284B7A" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["S", "M", "L", "XL", "3L", "4L", "5L"],
     material: "Katun Halus dengan pewarnaan indigo alami",
     motif: "Parang & Geometris Indigo",
     description:
@@ -253,7 +256,7 @@ export const PRODUCTS = [
     price: 775000,
     featured: false,
     colors: [{ name: "Sogan Truntum Stripe", hex: "#4A2C1D" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
     material: "Katun Batik Tebal Ringan dengan siluet jaket terstruktur",
     motif: "Truntum Klasik & Garis Kontemporer",
     description:
@@ -273,7 +276,7 @@ export const PRODUCTS = [
     price: 575000,
     featured: false,
     colors: [{ name: "Biru Sogan", hex: "#2E435B" }],
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L"],
     material: "Katun Batik Halus nyaman di kulit dengan jahitan presisi",
     motif: "Floral Klasik Biru Sogan",
     description:
@@ -333,7 +336,7 @@ export const PRODUCTS = [
     price: null,
     featured: false,
     colors: [{ name: "Monokrom Gading Hitam", hex: "#242220" }],
-    sizes: ["S", "M", "L", "XL", "Custom Fit"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L", "Custom Fit"],
     material: "Sutra Baron Batik Tulis Eksklusif dengan lapisan furing lembut",
     motif: "Floral Monokrom Eksklusif (Edisi Terbatas)",
     description:
@@ -353,7 +356,7 @@ export const PRODUCTS = [
     price: null,
     featured: false,
     colors: [{ name: "Monokrom Hitam Putih", hex: "#1F1F1F" }],
-    sizes: ["S", "M", "L", "XL", "Custom Fit"],
+    sizes: ["XS", "S", "M", "L", "XL", "3L", "Custom Fit"],
     material: "Sutra Batik Tulis Premium dengan detail aplikasi floral halus",
     motif: "Parang & Floral Monokrom",
     description:
@@ -375,12 +378,157 @@ export const CATEGORIES = [
   "Shawls",
 ];
 
-export const SIZE_CHART = [
-  { size: "S", bust: "84–88 cm", waist: "66–70 cm", hip: "90–94 cm", length: "110 cm", sleeve: "54 cm" },
-  { size: "M", bust: "89–93 cm", waist: "71–75 cm", hip: "95–99 cm", length: "112 cm", sleeve: "55 cm" },
-  { size: "L", bust: "94–98 cm", waist: "76–80 cm", hip: "100–104 cm", length: "114 cm", sleeve: "56 cm" },
-  { size: "XL", bust: "99–103 cm", waist: "81–85 cm", hip: "105–109 cm", length: "116 cm", sleeve: "57 cm" },
+export const SIZE_CHART_WOMEN = [
+  {
+    size: "XS",
+    shoulder: "34",
+    longSleeve: "48",
+    sleeve78: "42",
+    armpit: "16",
+    bust: "92",
+    waist: "90",
+    hip: "104",
+    length: "63",
+  },
+  {
+    size: "S",
+    shoulder: "36",
+    longSleeve: "50",
+    sleeve78: "44",
+    armpit: "18",
+    bust: "96",
+    waist: "92",
+    hip: "106",
+    length: "65",
+  },
+  {
+    size: "M",
+    shoulder: "38",
+    longSleeve: "52",
+    sleeve78: "46",
+    armpit: "20",
+    bust: "100",
+    waist: "94",
+    hip: "108",
+    length: "67",
+  },
+  {
+    size: "L",
+    shoulder: "40",
+    longSleeve: "54",
+    sleeve78: "48",
+    armpit: "22",
+    bust: "104",
+    waist: "96",
+    hip: "110",
+    length: "69",
+  },
+  {
+    size: "XL",
+    shoulder: "42",
+    longSleeve: "56",
+    sleeve78: "50",
+    armpit: "24",
+    bust: "108",
+    waist: "98",
+    hip: "112",
+    length: "71",
+  },
+  {
+    size: "3L",
+    shoulder: "44",
+    longSleeve: "58",
+    sleeve78: "52",
+    armpit: "26",
+    bust: "112",
+    waist: "100",
+    hip: "114",
+    length: "73",
+  },
+  {
+    size: "All Size Armhole (Kerung Lengan)",
+    shoulder: "44",
+    longSleeve: "52",
+    sleeve78: null,
+    armpit: null,
+    bust: "120",
+    waist: null,
+    hip: null,
+    length: "70–77",
+  },
+  {
+    size: "All Size Arm Sleeves (Tangan Langsung)",
+    shoulder: null,
+    longSleeve: "52 (dari bahu)",
+    sleeve78: null,
+    armpit: null,
+    bust: "130",
+    waist: null,
+    hip: null,
+    length: "70–77",
+  },
 ];
+
+export const SIZE_CHART_MEN = [
+  {
+    size: "S",
+    length: "65",
+    shoulder: "43",
+    bust: "108",
+    shortSleeve: "25",
+    longSleeve: "59",
+  },
+  {
+    size: "M",
+    length: "70",
+    shoulder: "45",
+    bust: "112",
+    shortSleeve: "26",
+    longSleeve: "60",
+  },
+  {
+    size: "L",
+    length: "72",
+    shoulder: "47",
+    bust: "116",
+    shortSleeve: "27",
+    longSleeve: "61",
+  },
+  {
+    size: "XL",
+    length: "74",
+    shoulder: "49",
+    bust: "120",
+    shortSleeve: "28",
+    longSleeve: "62",
+  },
+  {
+    size: "3L",
+    length: "76",
+    shoulder: "51",
+    bust: "124",
+    shortSleeve: "29",
+    longSleeve: "63",
+  },
+  {
+    size: "4L",
+    length: "78",
+    shoulder: "53",
+    bust: "128",
+    shortSleeve: "30",
+    longSleeve: "64",
+  },
+  {
+    size: "5L",
+    length: "80",
+    shoulder: "55",
+    bust: "130",
+    shortSleeve: "31",
+    longSleeve: "65",
+  },
+];
+
+export const SIZE_CHART = SIZE_CHART_WOMEN;
 
 export const formatRupiah = (amount) => {
   if (amount === null || amount === undefined || Number.isNaN(Number(amount))) {
