@@ -33,7 +33,8 @@ export default function HomePage() {
   const catalog = products.length > 0 ? products : PRODUCTS;
 
   // 8 koleksi kurasi untuk carousel "Koleksi Pilihan" (4 tampil per halaman di desktop)
-  const curatedList = catalog.slice(0, 8);
+  const featuredItems = catalog.filter((p) => p.featured);
+  const curatedList = featuredItems.length >= 4 ? featuredItems.slice(0, 8) : catalog.slice(0, 8);
   const [carouselPage, setCarouselPage] = useState(0);
   const itemsPerPage = 4;
   const totalPages = Math.max(1, Math.ceil(curatedList.length / itemsPerPage));

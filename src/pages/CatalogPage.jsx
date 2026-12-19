@@ -28,14 +28,9 @@ const AVAILABILITY_OPTIONS = [
 function matchesFilters(product, category, availability) {
   let catMatch = true;
   if (category !== "Semua") {
-    if (category === "Women's") {
-      catMatch =
-        product.category !== "Exclusive Silk" &&
-        (product.category === "Women's" ||
-          (product.tags || []).includes("Women's"));
-    } else {
-      catMatch = product.category === category;
-    }
+    catMatch =
+      product.category === category ||
+      (product.tags || []).includes(category);
   }
 
   let availMatch = true;
@@ -269,7 +264,7 @@ export default function CatalogPage() {
               Belum ada koleksi pada kombinasi filter ini.
             </p>
             <p className="text-sm text-[#5E483C] mt-2 leading-relaxed">
-              Coba pilih status ketersediaan lain atau lihat seluruh 16 koleksi
+              Coba pilih status ketersediaan lain atau lihat seluruh koleksi
               Batik Riana Kesuma.
             </p>
             <button

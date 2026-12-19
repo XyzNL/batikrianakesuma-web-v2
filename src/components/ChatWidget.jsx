@@ -26,7 +26,7 @@ export default function ChatWidget() {
   const isProductDetail = location.pathname.startsWith("/produk/");
 
   const initialProduct =
-    catalog.find((p) => p.id === "dress-sutra-batik-tulis-putih-hitam") ||
+    catalog.find((p) => p.id === "BRK-006") ||
     catalog[0];
 
   const [input, setInput] = useState("");

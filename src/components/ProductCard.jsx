@@ -8,6 +8,7 @@ export default function ProductCard({ product }) {
   const isWishlisted = wishlist.includes(product.id);
   const isPreOrder =
     product.availability === "preorder" || product.price === null;
+  const primaryColor = product.colors?.[0]?.name;
 
   const handleWishlistClick = (e) => {
     e.preventDefault();
@@ -17,7 +18,7 @@ export default function ProductCard({ product }) {
 
   return (
     <article className="group flex flex-col">
-      <div className="relative aspect-[3/4] bg-[#F2EAE0] overflow-hidden rounded-[2px]">
+      <div className="relative aspect-[4/5] bg-[#F2EAE0] overflow-hidden rounded-[2px]">
         <Link to={`/produk/${product.id}`} className="block w-full h-full">
           <img
             src={product.images?.[0] || product.fallbackImage}
@@ -29,7 +30,7 @@ export default function ProductCard({ product }) {
                 e.currentTarget.src = product.fallbackImage;
               }
             }}
-            alt={product.name}
+            alt={`${product.name}${primaryColor ? ` (${primaryColor})` : ""}`}
             loading="lazy"
             className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
           />
@@ -56,21 +57,32 @@ export default function ProductCard({ product }) {
       </div>
 
       <Link to={`/produk/${product.id}`} className="mt-3.5 space-y-1">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-[#7D581B] font-medium">
-          {product.eyebrow || product.category}
+        <p className="text-[10px] uppercase tracking-[0.16em] text-[#7D581B] font-medium truncate">
+          {product.id} · {product.eyebrow || product.category}
         </p>
         <h3 className="font-editorial text-[15px] sm:text-[17px] leading-snug text-[#2C1A12] group-hover:text-[#7D581B] transition-colors line-clamp-2">
           {product.name}
         </h3>
+        {primaryColor && (
+          <p className="text-[11px] text-[#5E483C]/85 truncate">
+            {primaryColor}
+            {product.fabric ? ` · ${product.fabric}` : ""}
+          </p>
+        )}
         <p
           className={`text-xs sm:text-sm pt-0.5 ${
             isPreOrder
               ? "text-[#7D581B] font-medium"
-              : "text-[#5E483C] font-medium"
+              : "text-[#2C1A12] font-medium"
           }`}
         >
           {formatProductPrice(product)}
         </p>
+        {product.matchReason && (
+          <p className="text-[10px] text-[#7D581B]/90 pt-0.5 line-clamp-1">
+            {product.matchReason}
+          </p>
+        )}
       </Link>
     </article>
   );

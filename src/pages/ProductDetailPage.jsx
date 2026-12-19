@@ -18,7 +18,10 @@ import {
   buildWhatsAppUrl,
   formatProductPrice,
 } from "../data/products";
-import { fetchProductRecommendations } from "../services/api";
+import {
+  fetchProductRecommendations,
+  getLocalRecommendations,
+} from "../services/api";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 
@@ -60,7 +63,9 @@ export default function ProductDetailPage() {
   const isMenProduct = product.category === "Men's";
 
   const [selectedSize, setSelectedSize] = useState(
-    product.sizes?.includes("M") ? "M" : product.sizes?.[0] || "All Size",
+    product.sizes?.includes("M")
+      ? "M"
+      : product.sizes?.[0] || "All Size",
   );
   const [selectedColor, setSelectedColor] = useState(
     product.colors?.[0]?.name || "Standar",
@@ -76,7 +81,9 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     setSelectedSize(
-      product.sizes?.includes("M") ? "M" : product.sizes?.[0] || "All Size",
+      product.sizes?.includes("M")
+        ? "M"
+        : product.sizes?.[0] || "All Size",
     );
     setSelectedColor(product.colors?.[0]?.name || "Standar");
     setActiveSlide(0);
@@ -85,7 +92,6 @@ export default function ProductDetailPage() {
     setAddedModalOpen(false);
   }, [product]);
 
-  // Tarik rekomendasi model DS dari backend bila API aktif
   useEffect(() => {
     let active = true;
     setApiRecommendations([]);
@@ -111,6 +117,8 @@ export default function ProductDetailPage() {
   }, []);
 
   const fallbackRelated = useMemo(() => {
+    const dsLocal = getLocalRecommendations(product.id, catalog, 3);
+    if (dsLocal.length > 0) return dsLocal;
     const sameCategory = catalog.filter(
       (p) => p.id !== product.id && p.category === product.category,
     );
@@ -129,8 +137,8 @@ export default function ProductDetailPage() {
     product.fallbackImage;
 
   const waInquiryMessage = isPreOrder
-    ? `Halo Batik Riana Kesuma, saya ingin mengajukan Pre-Order / menanyakan ketersediaan koleksi Exclusive Silk: ${product.name}.`
-    : `Halo Batik Riana Kesuma, saya ingin berkonsultasi mengenai ${product.name} (Ukuran ${selectedSize}).`;
+    ? `Halo Batik Riana Kesuma, saya ingin mengajukan Pre-Order / menanyakan ketersediaan koleksi ${product.name} (${product.id}).`
+    : `Halo Batik Riana Kesuma, saya ingin berkonsultasi mengenai ${product.name} (${product.id}, Ukuran ${selectedSize}).`;
 
   const handleAddToBag = () => {
     if (isPreOrder) {
@@ -169,6 +177,10 @@ export default function ProductDetailPage() {
       content: (
         <div className="space-y-2 text-sm text-[#5E483C] leading-relaxed">
           <p>
+            <span className="font-medium text-[#2C1A12]">Kode SKU:</span>{" "}
+            {product.id}
+          </p>
+          <p>
             <span className="font-medium text-[#2C1A12]">Bahan:</span>{" "}
             {product.material || product.fabric}
           </p>
@@ -199,7 +211,7 @@ export default function ProductDetailPage() {
       content: (
         <p className="text-sm text-[#5E483C] leading-relaxed">
           {isPreOrder
-            ? "Estimasi pengerjaan dan pengiriman koleksi Pre-Order Exclusive Silk dikonfirmasi langsung oleh concierge Showroom Bintaro atau Solo (Senin–Sabtu, 09.00–17.00 WIB)."
+            ? "Estimasi pengerjaan dan pengiriman koleksi Pre-Order dikonfirmasi langsung oleh concierge Showroom Bintaro atau Solo (Senin–Sabtu, 09.00–17.00 WIB)."
             : "Tersedia pengiriman Reguler, Cepat, Ekspres (JNE/TIKI/kurir instan Jabodetabek). Penukaran ukuran untuk produk Ready Stock ukuran standar dapat diajukan maksimal 3 hari sejak diterima dengan label utuh."}
         </p>
       ),
@@ -221,7 +233,7 @@ export default function ProductDetailPage() {
 
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-14 items-start">
           <div>
-            <div className="relative aspect-[3/4] bg-[#F2EAE0] overflow-hidden rounded-[2px]">
+            <div className="relative aspect-[4/5] bg-[#F2EAE0] overflow-hidden rounded-[2px]">
               <img
                 src={primaryImage}
                 onError={(e) => {
@@ -280,7 +292,7 @@ export default function ProductDetailPage() {
 
           <div className="lg:pt-1">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#7D581B] font-medium">
-              {product.eyebrow || product.category}
+              {product.id} · {product.eyebrow || product.category}
             </p>
 
             <h1 className="font-editorial text-3xl sm:text-4xl text-[#2C1A12] leading-[1.16] mt-2 font-normal">
@@ -517,12 +529,11 @@ export default function ProductDetailPage() {
         )}
       </div>
 
-      {/* ==================== STICKY BOTTOM BAR MOBILE ==================== */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#FAF7F2]/95 backdrop-blur border-t border-[#E3D7C7] px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-[0.14em] text-[#7D581B]">
-              {isPreOrder ? "Exclusive Silk" : `Ukuran ${selectedSize}`}
+              {isPreOrder ? "Pre-Order" : `Ukuran ${selectedSize}`}
             </p>
             <p className="text-sm font-semibold text-[#2C1A12] whitespace-nowrap">
               {formatProductPrice(product)}
@@ -539,7 +550,6 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      {/* ==================== MODAL: PANDUAN UKURAN ==================== */}
       {sizeGuideOpen && (
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6"
@@ -572,7 +582,6 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
-            {/* Tab Wanita vs Pria */}
             <div className="mt-5 flex flex-wrap gap-2 border-b border-[#E3D7C7] pb-3">
               {[
                 { id: "women", label: "Wanita (XS–3L & All Size)" },
@@ -596,7 +605,6 @@ export default function ProductDetailPage() {
               })}
             </div>
 
-            {/* Tabel Ukuran */}
             <div className="mt-5 overflow-x-auto">
               {sizeGuideTab === "women" ? (
                 <table className="w-full min-w-[640px] text-left border-collapse text-xs sm:text-sm">
@@ -617,30 +625,14 @@ export default function ProductDetailPage() {
                     {SIZE_CHART_WOMEN.map((row) => (
                       <tr key={row.size}>
                         <td className="py-3 pr-3 font-semibold">{row.size}</td>
-                        <td className="py-3 px-2 text-[#5E483C]">
-                          {row.shoulder || "-"}
-                        </td>
-                        <td className="py-3 px-2 text-[#5E483C]">
-                          {row.bust || "-"}
-                        </td>
-                        <td className="py-3 px-2 text-[#5E483C]">
-                          {row.waist || "-"}
-                        </td>
-                        <td className="py-3 px-2 text-[#5E483C]">
-                          {row.hip || "-"}
-                        </td>
-                        <td className="py-3 px-2 text-[#5E483C]">
-                          {row.armpit || "-"}
-                        </td>
-                        <td className="py-3 px-2 text-[#5E483C]">
-                          {row.longSleeve || "-"}
-                        </td>
-                        <td className="py-3 px-2 text-[#5E483C]">
-                          {row.sleeve78 || "-"}
-                        </td>
-                        <td className="py-3 pl-2 text-[#5E483C]">
-                          {row.length || "-"}
-                        </td>
+                        <td className="py-3 px-2 text-[#5E483C]">{row.shoulder || "-"}</td>
+                        <td className="py-3 px-2 text-[#5E483C]">{row.bust || "-"}</td>
+                        <td className="py-3 px-2 text-[#5E483C]">{row.waist || "-"}</td>
+                        <td className="py-3 px-2 text-[#5E483C]">{row.hip || "-"}</td>
+                        <td className="py-3 px-2 text-[#5E483C]">{row.armpit || "-"}</td>
+                        <td className="py-3 px-2 text-[#5E483C]">{row.longSleeve || "-"}</td>
+                        <td className="py-3 px-2 text-[#5E483C]">{row.sleeve78 || "-"}</td>
+                        <td className="py-3 pl-2 text-[#5E483C]">{row.length || "-"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -661,21 +653,11 @@ export default function ProductDetailPage() {
                     {SIZE_CHART_MEN.map((row) => (
                       <tr key={row.size}>
                         <td className="py-3 pr-3 font-semibold">{row.size}</td>
-                        <td className="py-3 px-3 text-[#5E483C]">
-                          {row.length || "-"}
-                        </td>
-                        <td className="py-3 px-3 text-[#5E483C]">
-                          {row.shoulder || "-"}
-                        </td>
-                        <td className="py-3 px-3 text-[#5E483C]">
-                          {row.bust || "-"}
-                        </td>
-                        <td className="py-3 px-3 text-[#5E483C]">
-                          {row.shortSleeve || "-"}
-                        </td>
-                        <td className="py-3 pl-3 text-[#5E483C]">
-                          {row.longSleeve || "-"}
-                        </td>
+                        <td className="py-3 px-3 text-[#5E483C]">{row.length || "-"}</td>
+                        <td className="py-3 px-3 text-[#5E483C]">{row.shoulder || "-"}</td>
+                        <td className="py-3 px-3 text-[#5E483C]">{row.bust || "-"}</td>
+                        <td className="py-3 px-3 text-[#5E483C]">{row.shortSleeve || "-"}</td>
+                        <td className="py-3 pl-3 text-[#5E483C]">{row.longSleeve || "-"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -685,8 +667,7 @@ export default function ProductDetailPage() {
 
             <p className="mt-4 text-xs text-[#5E483C] leading-relaxed">
               Seluruh pengukuran dalam sentimeter (cm) dengan toleransi ±1–2 cm
-              karena proses jahit tangan. Geser tabel ke samping pada layar
-              kecil.
+              karena proses jahit tangan. Geser tabel ke samping pada layar kecil.
             </p>
 
             <button
@@ -700,7 +681,6 @@ export default function ProductDetailPage() {
         </div>
       )}
 
-      {/* ==================== MODAL: DITAMBAHKAN KE TAS ==================== */}
       {addedModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
