@@ -7,9 +7,9 @@ import { sendChatMessage } from "../services/api";
 
 const QUICK_PROMPTS = [
   "Rekomendasi acara formal",
-  "Panduan ukuran",
+  "Panduan ukuran batik",
   "Perawatan sutra",
-  "Alamat showroom Bintaro",
+  "Alamat showroom batik",
 ];
 
 export default function ChatWidget() {
@@ -25,9 +25,7 @@ export default function ChatWidget() {
   const isCheckout = location.pathname === "/checkout";
   const isProductDetail = location.pathname.startsWith("/produk/");
 
-  const initialProduct =
-    catalog.find((p) => p.id === "BRK-006") ||
-    catalog[0];
+  const initialProduct = catalog.find((p) => p.id === "BRK-006") || catalog[0];
 
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
